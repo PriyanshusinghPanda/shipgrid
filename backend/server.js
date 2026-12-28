@@ -58,11 +58,7 @@ app.use("/user", userRoute);
 app.use("/project", authUser, projectRoute);
 
 // app.use("/view", viewRoute);
-const RESERVED_NAMES = [
-  'api', 'backend', 'frontend', 'dash', 'dashboard', 'www', 
-  'minio', 'amazon', 'mongodb', 'postgres', 'redis', 
-  'auth', 'login', 'admin', 'status', 'health', 'api-deploydash'
-];
+const { RESERVED_NAMES } = require("./services/siteNames.js");
 
 app.use((req, res, next) => {
   const hostname = req.hostname;

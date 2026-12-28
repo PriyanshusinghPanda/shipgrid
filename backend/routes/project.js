@@ -12,11 +12,7 @@ router.get("/", async (req, res) => {
         res.status(500).json({ error: "Internal server error." });
     }
 });
-const RESERVED_NAMES = [
-    'api', 'backend', 'frontend', 'dash', 'dashboard', 'www', 
-    'minio', 'amazon', 'mongodb', 'postgres', 'redis', 
-    'auth', 'login', 'admin', 'status', 'health'
-];
+const { normalizeName, nameProblem } = require("../services/siteNames");
 
 router.get("/check-name", async (req, res) => {
     try {
@@ -25,11 +21,12 @@ router.get("/check-name", async (req, res) => {
             return res.status(400).json({ error: "Project name is required" });
         }
 
-        const slug = name.toLowerCase();
-        
-        // 1. Check reserved names
-        if (RESERVED_NAMES.includes(slug)) {
-            return res.status(200).json({ available: false, error: "This name is reserved by the platform." });
+        const slug = normalizeName(name);
+
+        // 1. Check format and reserved names
+        const problem = nameProblem(slug);
+        if (problem) {
+            return res.status(200).json({ available: false, error: problem });
         }
 
         // 2. Check if any project exists with this name globally
