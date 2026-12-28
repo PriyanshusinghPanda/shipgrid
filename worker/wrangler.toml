@@ -1,0 +1,16 @@
+name = "shipgrid-sites"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+SITE_DOMAIN = "shipgrid.tech"
+
+[[r2_buckets]]
+binding = "SITES"
+bucket_name = "shipgrid-sites"
+
+# Serve every <name>.shipgrid.tech from this Worker. api.shipgrid.tech is
+# routed to the cluster tunnel instead (more specific DNS record wins).
+[[routes]]
+pattern = "*.shipgrid.tech/*"
+zone_name = "shipgrid.tech"
