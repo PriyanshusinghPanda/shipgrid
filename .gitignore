@@ -12,3 +12,6 @@ package-lock.json
 .env 
 .temp
 temp.md
+# static export / wrangler state
+frontend/out/
+frontend/.wrangler/
