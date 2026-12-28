@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "../index.css";
 
 export const metadata: Metadata = {
-  title: "DeployHub - The Developers' Cloud",
+  title: "ShipGrid - self-hosted deploys",
   description: "Deploy your frontend and backend projects instantly with DeployHub",
 };
 
