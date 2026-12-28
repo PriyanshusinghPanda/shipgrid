@@ -46,14 +46,25 @@ cd ../frontend && npm install && npm run dev
 
 The API refuses to start without storage credentials; there are no default passwords.
 
-## Kubernetes
+## Hosting (free tiers + one cluster)
 
-Manifests are in `backend/k8s/`. Create the storage secret first (see `storage-secret.example.yaml`), then apply the RBAC, MongoDB, backend deployment and ingress files. Set `DEPLOY_STRATEGY=k8s` to build with Jobs.
+| Part | Where |
+|---|---|
+| Dashboard | Vercel (`shipgrid.tech`) |
+| Sites `*.shipgrid.tech` | Cloudflare Worker reading from R2 (`worker/`) |
+| Build output | Cloudflare R2 bucket `shipgrid-sites` |
+| Database | MongoDB Atlas |
+| API + builds | Kubernetes (`api.shipgrid.tech` via Cloudflare tunnel); each build is a Job |
+
+Images are built by GitHub Actions and published to `ghcr.io/priyanshusinghpanda/shipgrid-api` and `shipgrid-builder`.
+
+Kubernetes: create the `shipgrid-storage` secret (see `backend/k8s/storage-secret.example.yaml`), then apply `rbac.yaml`, `deployment.yaml` and `ingress.yaml`. Sites: `cd worker && npx wrangler deploy`.
 
 ## Tests
 
 ```sh
 cd backend && npm test
+cd worker && npm test
 ```
 
 ## License

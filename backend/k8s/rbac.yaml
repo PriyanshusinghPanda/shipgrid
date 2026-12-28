@@ -2,13 +2,13 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: deploy-backend-sa
-  namespace: default
+  namespace: s-pandaincode
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: deploy-job-manager-role
-  namespace: default
+  namespace: s-pandaincode
 rules:
   - apiGroups: ["batch"]
     resources: ["jobs", "jobs/status"]
@@ -21,11 +21,11 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   name: deploy-job-manager-binding
-  namespace: default
+  namespace: s-pandaincode
 subjects:
   - kind: ServiceAccount
     name: deploy-backend-sa
-    namespace: default
+    namespace: s-pandaincode
 roleRef:
   kind: Role
   name: deploy-job-manager-role

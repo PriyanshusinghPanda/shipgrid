@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: deploydash-backend
-  namespace: default
+  namespace: s-pandaincode
 spec:
   replicas: 1
   selector:
@@ -14,12 +14,10 @@ spec:
         app: deploydash-backend
     spec:
       serviceAccountName: deploy-backend-sa
-      nodeSelector:
-        kubernetes.io/hostname: nst-n1
       containers:
       - name: backend
-        image: deploydash-backend:latest
-        imagePullPolicy: Never
+        image: ghcr.io/priyanshusinghpanda/shipgrid-api:latest
+        imagePullPolicy: Always
         ports:
         - containerPort: 7830
         env:
@@ -27,10 +25,16 @@ spec:
           value: "k8s"
         - name: PORT
           value: "7830"
-        - name: MONGODB_URI
-          value: "mongodb://mongodb-service:27017/deployDash"
-        - name: STORAGE_ENDPOINT
-          value: "http://s3-pandaincode.nstsdc.org/"
+        - name: MONGODB_URI               # MongoDB Atlas connection string
+          valueFrom:
+            secretKeyRef:
+              name: shipgrid-storage
+              key: mongodb-uri
+        - name: STORAGE_ENDPOINT          # Cloudflare R2 S3 endpoint
+          valueFrom:
+            secretKeyRef:
+              name: shipgrid-storage
+              key: endpoint
         - name: STORAGE_ACCESS_KEY
           valueFrom:
             secretKeyRef:
@@ -42,9 +46,16 @@ spec:
               name: shipgrid-storage
               key: secret-key
         - name: BUCKET_NAME
-          value: "amazon"
+          value: "shipgrid-sites"
         - name: BUILDER_IMAGE
-          value: "deploy-builder:latest"
+          value: "ghcr.io/priyanshusinghpanda/shipgrid-builder:latest"
+        - name: K8S_NAMESPACE
+          value: "s-pandaincode"
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: shipgrid-storage
+              key: jwt-secret
         - name: DEPLOY_DOMAIN
           value: "shipgrid.tech"
         - name: API_HOST
@@ -61,7 +72,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: deploydash-backend
-  namespace: default
+  namespace: s-pandaincode
 spec:
   selector:
     app: deploydash-backend
