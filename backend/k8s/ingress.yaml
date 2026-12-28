@@ -6,7 +6,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-  - host: api-deploydash.nstsdc.org
+  - host: api.shipgrid.tech
     http:
       paths:
       - path: /

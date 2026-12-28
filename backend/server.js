@@ -9,6 +9,9 @@ const { authUser } = require("./middlewares/auth.js")
 
 require("dotenv").config();
 
+const { domainConfig, siteNameFromHost } = require("./config.js");
+const domains = domainConfig();
+
 const port = process.env.PORT || 7830;
 const app = express();
 
@@ -29,12 +32,7 @@ connectDB();
 app.use(express.json());
 app.use(
   cors({
-    origin: [
-      "http://localhost:3000", 
-      "http://localhost:3001", 
-      "http://localhost:3002",
-      "https://deploydash-pandaincode.nstsdc.org"
-    ],
+    origin: domains.corsOrigins,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
@@ -61,20 +59,12 @@ app.use("/project", authUser, projectRoute);
 const { RESERVED_NAMES } = require("./services/siteNames.js");
 
 app.use((req, res, next) => {
-  const hostname = req.hostname;
-  // If we are on the base domain with no subdomain, or purely on localhost, skip
-  if (hostname === "api-deploydash.nstsdc.org" || hostname === "localhost" || hostname === "127.0.0.1") {
-    return next();
-  }
-
-  const subdomain = hostname.split(".")[0].toLowerCase();
-  
-  // If it's a reserved platform name, don't treat it as a project site
+  // <name>.<site domain> serves that site; platform hosts fall through to the API.
+  const subdomain = siteNameFromHost(req.hostname, domains);
   if (subdomain && !RESERVED_NAMES.includes(subdomain)) {
     console.log(`[Routing] Request for project site: ${subdomain}`);
     return viewRoute(req, res, next);
   }
-  
   next();
 });
 

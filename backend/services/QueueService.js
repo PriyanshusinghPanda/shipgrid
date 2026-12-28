@@ -1,3 +1,4 @@
+const { domainConfig } = require("../config");
 const Project = require("../models/project");
 
 class QueueService {
@@ -58,7 +59,7 @@ class QueueService {
 
             // On success, mark project as DEPLOYED with URL
             deploymentHandle.onComplete(async () => {
-                const baseDomain = process.env.DEPLOY_DOMAIN || 'api-deploydash.nstsdc.org';
+                const baseDomain = domainConfig().siteDomain;
                 await Project.updateOne(
                     { _id: project._id },
                     {

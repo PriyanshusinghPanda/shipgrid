@@ -9,7 +9,7 @@ FROM node:20-slim AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-ENV NEXT_PUBLIC_API_URL=https://api-deploydash.nstsdc.org
+ENV NEXT_PUBLIC_API_URL=https://api.shipgrid.tech
 RUN npm run build
 
 # Stage 3: Runner

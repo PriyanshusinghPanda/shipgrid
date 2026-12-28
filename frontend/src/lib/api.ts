@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "https://api-deploydash.nstsdc.org",
+  baseURL: process.env.NEXT_PUBLIC_API_URL || "https://api.shipgrid.tech",
   withCredentials: true,
 });
 
