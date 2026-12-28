@@ -7,8 +7,9 @@ const router = express.Router();
 const aliasName = process.env.MINIO_ALIAS || "tempcontainer";
 const endpointUrl =
   process.env.STORAGE_ENDPOINT_MINIO || "https://tempcontainer.onrender.com";
-const accessKey = process.env.STORAGE_ACCESS_KEY || "admin";
-const secretKey = process.env.STORAGE_SECRET_KEY || "password";
+const { requireEnv } = require("../config");
+const accessKey = requireEnv("STORAGE_ACCESS_KEY");
+const secretKey = requireEnv("STORAGE_SECRET_KEY");
 
 // parse endpoint
 const u = new URL(endpointUrl);

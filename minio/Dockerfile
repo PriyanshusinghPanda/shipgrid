@@ -1,8 +1,9 @@
 FROM quay.io/minio/minio:latest
 
-# Set credentials and custom console port
-ENV MINIO_ROOT_USER=admin
-ENV MINIO_ROOT_PASSWORD=password
+# Credentials are NOT baked into the image. Set MINIO_ROOT_USER and
+# MINIO_ROOT_PASSWORD on the host (e.g. `docker run -e ...` or your hosting
+# provider's environment settings). They must match the backend's
+# STORAGE_ACCESS_KEY / STORAGE_SECRET_KEY.
 ENV MINIO_CONSOLE_ADDRESS=":${PORT}"
 
 # Expose API and console ports

@@ -1,6 +1,7 @@
 const express = require("express");
 const Project = require("../models/project");
 const DeploymentService = require("../services/DeploymentService");
+const { storageConfig } = require("../config");
 const router = express.Router();
 
 // POST /deploy/staticSite — starts a new deployment
@@ -33,14 +34,15 @@ router.post("/staticSite", async (req, res) => {
 
         await project.save();
 
+        const storage = storageConfig();
         const buildConfig = {
             gitURL,
             slug: projectSlug,
             outputDir: outputDir || 'dist',
-            storageUrl: process.env.STORAGE_ENDPOINT || "http://minio:9000",
-            accessKey: process.env.STORAGE_ACCESS_KEY || "admin",
-            secretKey: process.env.STORAGE_SECRET_KEY || "password",
-            bucketName: process.env.BUCKET_NAME || "amazon"
+            storageUrl: storage.endpoint,
+            accessKey: storage.accessKey,
+            secretKey: storage.secretKey,
+            bucketName: storage.bucketName
         };
 
         // Start deployment asynchronously — do NOT await
