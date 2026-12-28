@@ -1,0 +1,65 @@
+# MinIO object storage for build output, inside the cluster.
+# Root user/password come from the shipgrid-storage secret (access-key / secret-key).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: minio-data
+  namespace: s-pandaincode
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minio
+  namespace: s-pandaincode
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: minio
+  template:
+    metadata:
+      labels:
+        app: minio
+    spec:
+      containers:
+      - name: minio
+        image: quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z
+        args: ["server", "/data"]
+        ports:
+        - containerPort: 9000
+        env:
+        - name: MINIO_ROOT_USER
+          valueFrom:
+            secretKeyRef: { name: shipgrid-storage, key: access-key }
+        - name: MINIO_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef: { name: shipgrid-storage, key: secret-key }
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        resources:
+          requests: { cpu: "100m", memory: "256Mi" }
+          limits: { cpu: "500m", memory: "1Gi" }
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: minio-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio-service
+  namespace: s-pandaincode
+spec:
+  selector:
+    app: minio
+  ports:
+  - port: 9000
+    targetPort: 9000

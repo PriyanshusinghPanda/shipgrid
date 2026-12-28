@@ -25,16 +25,12 @@ spec:
           value: "k8s"
         - name: PORT
           value: "7830"
-        - name: MONGODB_URI               # MongoDB Atlas connection string
-          valueFrom:
-            secretKeyRef:
-              name: shipgrid-storage
-              key: mongodb-uri
-        - name: STORAGE_ENDPOINT          # Cloudflare R2 S3 endpoint
-          valueFrom:
-            secretKeyRef:
-              name: shipgrid-storage
-              key: endpoint
+        - name: MONGODB_URI
+          value: "mongodb://mongodb-service:27017/shipgrid"
+        - name: STORAGE_ENDPOINT          # MinIO in the same namespace (builds upload here)
+          value: "http://minio-service:9000"
+        - name: STORAGE_ENDPOINT_MINIO    # the API serves sites from the same MinIO
+          value: "http://minio-service:9000"
         - name: STORAGE_ACCESS_KEY
           valueFrom:
             secretKeyRef:
