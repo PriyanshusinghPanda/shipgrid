@@ -8,7 +8,8 @@ const projectSchema = new mongoose.Schema({
     },
     name: {
         type: String,
-        required: true
+        required: true,
+        unique: true // a site name is a subdomain, so it can belong to one user only
     },
     type: {
         type: String,

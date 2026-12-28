@@ -12,7 +12,7 @@ class DockerProvider extends DeploymentProvider {
      * @param {Object} config - { gitURL, slug, storageUrl, accessKey, secretKey, bucketName }
      */
     deploy(config) {
-        const { gitURL, slug, storageUrl, accessKey, secretKey, bucketName } = config;
+        const { gitURL, slug, storageUrl, accessKey, secretKey, bucketName, outputDir } = config;
         const handle = new DeploymentHandle(slug);
 
         // Resource limits (Placeholder for future implementation)
@@ -29,6 +29,7 @@ class DockerProvider extends DeploymentProvider {
             "-e", `STORAGE_ACCESS_KEY=${accessKey}`,
             "-e", `STORAGE_SECRET_KEY=${secretKey}`,
             "-e", `BUCKET_NAME=${bucketName}`,
+            "-e", `OUTPUT_DIR=${outputDir || "dist"}`,
             "buildserver:latest"
         ]);
 

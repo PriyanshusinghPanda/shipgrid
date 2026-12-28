@@ -13,7 +13,7 @@ class K8sProvider extends DeploymentProvider {
     }
 
     deploy(config) {
-        const { gitURL, slug, storageUrl, accessKey, secretKey, bucketName } = config;
+        const { gitURL, slug, storageUrl, accessKey, secretKey, bucketName, outputDir } = config;
         const handle = new DeploymentHandle(slug);
         const jobName = `deploy-job-${slug.toLowerCase()}-${Date.now()}`;
 
@@ -32,9 +32,10 @@ class K8sProvider extends DeploymentProvider {
                                 { name: 'REPO_URL', value: gitURL },
                                 { name: 'JOB_ID', value: slug },
                                 { name: 'STORAGE_URL', value: storageUrl },
-                                { name: 'MINIO_ACCESS_KEY', value: accessKey },
-                                { name: 'MINIO_SECRET_KEY', value: secretKey },
+                                { name: 'STORAGE_ACCESS_KEY', value: accessKey },
+                                { name: 'STORAGE_SECRET_KEY', value: secretKey },
                                 { name: 'BUCKET_NAME', value: bucketName },
+                                { name: 'OUTPUT_DIR', value: outputDir || 'dist' },
                             ],
                             resources: {
                                 limits: { cpu: '1000m', memory: '1Gi' },
