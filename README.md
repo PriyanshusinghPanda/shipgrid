@@ -46,19 +46,20 @@ cd ../frontend && npm install && npm run dev
 
 The API refuses to start without storage credentials; there are no default passwords.
 
-## Hosting (free tiers + one cluster)
+## Hosting
 
 | Part | Where |
 |---|---|
 | Dashboard | Vercel (`shipgrid.tech`) |
-| Sites `*.shipgrid.tech` | Cloudflare Worker reading from R2 (`worker/`) |
-| Build output | Cloudflare R2 bucket `shipgrid-sites` |
-| Database | MongoDB Atlas |
-| API + builds | Kubernetes (`api.shipgrid.tech` via Cloudflare tunnel); each build is a Job |
+| API, builds, MinIO, MongoDB | One Kubernetes namespace; each build is a Job |
+| `api.shipgrid.tech`, `*.shipgrid.tech` | Cloudflare tunnel → the API, which serves each site from MinIO |
 
 Images are built by GitHub Actions and published to `ghcr.io/priyanshusinghpanda/shipgrid-api` and `shipgrid-builder`.
 
-Kubernetes: create the `shipgrid-storage` secret (see `backend/k8s/storage-secret.example.yaml`), then apply `rbac.yaml`, `deployment.yaml` and `ingress.yaml`. Sites: `cd worker && npx wrangler deploy`.
+Deploy: create the `shipgrid-storage` secret (see `backend/k8s/storage-secret.example.yaml`), then
+`kubectl apply -f backend/k8s/mongodb.yaml -f backend/k8s/minio.yaml -f backend/k8s/rbac.yaml -f backend/k8s/deployment.yaml`.
+
+`worker/` is an optional Cloudflare Worker that serves sites from R2 instead.
 
 ## Tests
 
