@@ -1,0 +1,107 @@
+# ShipGrid on the NST cluster (Cluster Watch), namespace s-pandaincode.
+# - Students can't create Roles, so the API runs as the namespace's own
+#   ServiceAccount (u-pandaincode), which may create the build Jobs.
+# - Volumes currently fail to attach on this cluster, so MongoDB and MinIO use
+#   emptyDir (data resets when those pods restart). Swap to the PVC versions
+#   in backend/k8s/ once storage works.
+# Needs the shipgrid-storage secret (access-key, secret-key, jwt-secret).
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: mongodb, namespace: s-pandaincode }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: mongodb } }
+  template:
+    metadata: { labels: { app: mongodb } }
+    spec:
+      containers:
+      - name: mongodb
+        image: mongo:8.0
+        ports: [{ containerPort: 27017 }]
+        volumeMounts: [{ name: data, mountPath: /data/db }]
+        resources:
+          requests: { cpu: "100m", memory: "256Mi" }
+          limits: { cpu: "500m", memory: "768Mi" }
+      volumes: [{ name: data, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mongodb-service, namespace: s-pandaincode }
+spec:
+  selector: { app: mongodb }
+  ports: [{ port: 27017, targetPort: 27017 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: minio, namespace: s-pandaincode }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: minio } }
+  template:
+    metadata: { labels: { app: minio } }
+    spec:
+      containers:
+      - name: minio
+        image: quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z
+        args: ["server", "/data"]
+        ports: [{ containerPort: 9000 }]
+        env:
+        - name: MINIO_ROOT_USER
+          valueFrom: { secretKeyRef: { name: shipgrid-storage, key: access-key } }
+        - name: MINIO_ROOT_PASSWORD
+          valueFrom: { secretKeyRef: { name: shipgrid-storage, key: secret-key } }
+        volumeMounts: [{ name: data, mountPath: /data }]
+        resources:
+          requests: { cpu: "100m", memory: "256Mi" }
+          limits: { cpu: "500m", memory: "768Mi" }
+      volumes: [{ name: data, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: minio-service, namespace: s-pandaincode }
+spec:
+  selector: { app: minio }
+  ports: [{ port: 9000, targetPort: 9000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: shipgrid-api, namespace: s-pandaincode }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: shipgrid-api } }
+  template:
+    metadata: { labels: { app: shipgrid-api } }
+    spec:
+      serviceAccountName: u-pandaincode
+      containers:
+      - name: api
+        image: ghcr.io/priyanshusinghpanda/shipgrid-api:latest
+        imagePullPolicy: Always
+        ports: [{ containerPort: 7830 }]
+        env:
+        - { name: PORT, value: "7830" }
+        - { name: DEPLOY_STRATEGY, value: "k8s" }
+        - { name: K8S_NAMESPACE, value: "s-pandaincode" }
+        - { name: BUILDER_IMAGE, value: "ghcr.io/priyanshusinghpanda/shipgrid-builder:latest" }
+        - { name: MONGODB_URI, value: "mongodb://mongodb-service:27017/shipgrid" }
+        - { name: STORAGE_ENDPOINT, value: "http://minio-service:9000" }
+        - { name: STORAGE_ENDPOINT_MINIO, value: "http://minio-service:9000" }
+        - { name: BUCKET_NAME, value: "amazon" }   # view route still reads "amazon"
+        - { name: DEPLOY_DOMAIN, value: "shipgrid.tech" }
+        - { name: API_HOST, value: "api.shipgrid.tech" }
+        - name: STORAGE_ACCESS_KEY
+          valueFrom: { secretKeyRef: { name: shipgrid-storage, key: access-key } }
+        - name: STORAGE_SECRET_KEY
+          valueFrom: { secretKeyRef: { name: shipgrid-storage, key: secret-key } }
+        - name: JWT_SECRET
+          valueFrom: { secretKeyRef: { name: shipgrid-storage, key: jwt-secret } }
+        resources:
+          requests: { cpu: "100m", memory: "256Mi" }
+          limits: { cpu: "500m", memory: "512Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: shipgrid-api, namespace: s-pandaincode }
+spec:
+  selector: { app: shipgrid-api }
+  ports: [{ port: 80, targetPort: 7830 }]
